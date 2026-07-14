@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="减肥打卡">
+<meta name="theme-color" content="#f5f6f4">
+<title>减肥打卡</title>
+<style>
+:root{--bg:#f5f6f4;--card:#fff;--g:#4a9c6c;--g2:#3a7d5a;--r:#e74c3c;--o:#e67e22;--t:#2d2d2d;--t2:#666;--t3:#999;--t4:#bbb;--br:#e8ebe6;--sh:0 1px 4px rgba(0,0,0,.06);--ra:14px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--t);min-height:100dvh;padding:16px 16px 40px;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.hdr{text-align:center;padding:8px 0 0;font-size:17px;font-weight:700;letter-spacing:1px;color:var(--g)}
+.hdr-sub{text-align:center;font-size:12px;color:var(--t3);margin-bottom:12px}
+.tabs{display:flex;gap:0;margin-bottom:14px;background:var(--card);border-radius:var(--ra);overflow:hidden;box-shadow:var(--sh)}
+.tab-btn{flex:1;padding:12px;text-align:center;font-size:14px;font-weight:600;cursor:pointer;border:none;background:#fff;color:var(--t3);transition:all .15s}
+.tab-btn.active{background:var(--g);color:#fff}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.card{background:var(--card);border-radius:var(--ra);padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.cr{display:flex;gap:10px;margin-bottom:12px}.cr .card{flex:1;margin-bottom:0}
+.ct{font-size:14px;font-weight:600;color:var(--t);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.ct .edit{font-size:12px;color:var(--g);font-weight:400;cursor:pointer}.ct .edit:active{opacity:.6}
+.cv{font-size:24px;font-weight:800}.cv.sm{font-size:18px}.cs{font-size:12px;color:var(--t3);margin-top:2px}
+.tag{display:inline-block;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:500;cursor:pointer;border:1.5px solid transparent;margin:2px}
+.tag.on{border-color:var(--o);background:#fef8ef;color:var(--o)}
+.sel-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sel{flex:1;min-width:50px;padding:10px 6px;text-align:center;border:2px solid var(--br);border-radius:10px;font-size:12px;cursor:pointer;background:#fff;white-space:nowrap}
+.sel:active{transform:scale(.96)}.sel.on{border-color:var(--g);background:#e8f5ed;color:var(--g);font-weight:600}
+.inp{width:100%;padding:12px 16px;border:2px solid var(--br);border-radius:12px;font-size:20px;font-weight:700;text-align:center;outline:none;background:#fafbfa}
+.inp:focus{border-color:var(--g)}.inp-sm{font-size:16px!important;padding:10px!important;flex:1}
+.preset{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.preset button{padding:6px 12px;border-radius:16px;border:1px solid var(--br);background:#fff;font-size:12px;color:var(--t2);cursor:pointer}
+.preset button:active{background:var(--g);color:#fff;border-color:var(--g)}
+.btn{display:block;width:100%;padding:14px;border-radius:12px;border:none;font-size:15px;font-weight:700;cursor:pointer;text-align:center;letter-spacing:1px}
+.btn:active{transform:scale(.97)}.btn-g{background:var(--g);color:#fff}.btn-g:active{background:var(--g2)}.btn-ghost{background:#f0f2ef;color:var(--t);font-size:14px;padding:10px}
+.pbar{height:8px;background:#e8ebe6;border-radius:4px;overflow:hidden;margin-top:6px}
+.pbar-f{height:100%;background:var(--g);border-radius:4px;transition:width .4s}
+.pinfo{display:flex;justify-content:space-between;font-size:11px;color:var(--t3);margin-top:4px}
+.ach{display:flex;flex-wrap:wrap;gap:8px}
+.ach .ai{width:calc(25% - 6px);text-align:center;padding:12px 4px;background:var(--card);border-radius:10px;opacity:.35;transition:all .3s}
+.ach .ai.ok{opacity:1}.ach .ai .ico{font-size:26px;margin-bottom:2px}.ach .ai .nm{font-size:10px;color:var(--t2);line-height:1.2}.ach .ai.locked .ico{filter:grayscale(1)}
+.st{display:flex;align-items:center;gap:12px;margin-top:8px;padding:10px 12px;background:#f9faf9;border-radius:10px}.st .lb{font-size:13px;flex:1}
+.tsw{width:48px;height:28px;background:#ddd;border-radius:14px;cursor:pointer;position:relative;transition:all .2s;flex-shrink:0}.tsw.on{background:var(--g)}
+.tsw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;background:#fff;border-radius:50%;transition:all .2s}.tsw.on::after{left:23px}
+.chart-box{background:var(--card);border-radius:var(--ra);padding:16px 12px;margin-bottom:12px;box-shadow:var(--sh)}
+.chart-box canvas{width:100%!important;height:200px!important}
+.explain{background:#fffbf0;border:1px solid #f0e6c0;border-radius:var(--ra);padding:12px;margin-top:8px;font-size:12px;color:#8a7440;line-height:1.6}
+.pred{text-align:center;padding:10px 6px}.pred .pv{font-size:20px;font-weight:700;color:var(--g)}.pred .pl{font-size:10px;color:var(--t3);margin-top:2px}
+.row-label{font-size:12px;color:var(--t3);margin-bottom:4px}
+.done-msg{text-align:center;padding:4px 0;font-size:14px;font-weight:600;color:var(--g)}
+.toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 24px;border-radius:20px;font-size:14px;z-index:300;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+.empty{text-align:center;padding:20px;color:var(--t4);font-size:13px}
+.ft{text-align:center;padding:8px;font-size:11px;color:var(--t4);margin-top:8px}
+.ft span{cursor:pointer;margin:0 8px}.ft span:active{color:var(--g)}
+.hist-week{cursor:pointer;border-top:1px solid var(--br);padding:8px 0}.hist-week:first-child{border-top:none}
+.hist-daily{display:none;margin-top:6px;padding-left:8px}
+.hist-daily.open{display:block}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<div class="hdr">⚖️ 减肥打卡</div>
+<div class="hdr-sub" id="dt"></div>
+
+<!-- TABS -->
+<div class="tabs">
+<button class="tab-btn active" onclick="switchTab(0)">📝 打卡</button>
+<button class="tab-btn" onclick="switchTab(1)">📊 复盘</button>
+</div>
+
+<!-- ===== TAB 0: 打卡 ===== -->
+<div class="tab-panel active" id="tab0">
+
+<!-- CHECKIN -->
+<div class="card">
+<div class="ct">📝 今日打卡 <span id="todayStatus" style="font-size:12px;font-weight:400"></span></div>
+<div style="margin-bottom:10px"><div class="row-label">体重 kg</div>
+<input type="number" class="inp" id="ciW" inputmode="decimal" placeholder="00.0" step="0.1">
+<div class="preset"><button onclick="adjW(-0.1)">−0.1</button><button onclick="adjW(0.1)">+0.1</button><button onclick="fillW()">填入上次</button></div>
+<div style="margin-top:6px">
+<span class="tag" data-tag="period" onclick="this.classList.toggle('on')">经期</span>
+<span class="tag" data-tag="party" onclick="this.classList.toggle('on')">聚餐后</span>
+<span class="tag" data-tag="swell" onclick="this.classList.toggle('on')">水肿</span>
+<span class="tag" data-tag="constipation" onclick="this.classList.toggle('on')">排便不畅</span></div></div>
+<div style="margin-bottom:10px"><div class="row-label">饮食</div>
+<div class="sel-row">
+<div class="sel" data-diet="control" onclick="selOne(this)">控制得好</div><div class="sel" data-diet="normal" onclick="selOne(this)">正常</div><div class="sel" data-diet="overeat" onclick="selOne(this)">吃多了</div></div>
+<div class="sel-row"><div class="sel" data-diet="party" onclick="selOne(this)">聚餐/奶茶</div><div class="sel" data-diet="binge" onclick="selOne(this)">暴食了</div></div>
+<div class="st"><span class="lb">今天没有夜宵</span><div class="tsw" id="nsTog" onclick="this.classList.toggle('on')"></div></div></div>
+<div style="margin-bottom:10px"><div class="row-label">步数</div>
+<input type="number" class="inp" id="ciS" inputmode="numeric" placeholder="步数" style="font-size:18px">
+<div class="preset"><button onclick="setS(3000)">3000</button><button onclick="setS(5000)">5000</button><button onclick="setS(8000)">8000</button><button onclick="setS(10000)">1万</button><button onclick="setS(15000)">1.5万</button></div></div>
+<div style="margin-bottom:12px"><div class="row-label">状态（可选，最多2项）</div>
+<div class="sel-row"><div class="sel" data-st="good" onclick="selSt(this)">不错</div><div class="sel" data-st="tired" onclick="selSt(this)">有点累</div><div class="sel" data-st="sleep" onclick="selSt(this)">没睡好</div></div>
+<div class="sel-row"><div class="sel" data-st="period" onclick="selSt(this)">经期</div><div class="sel" data-st="swell" onclick="selSt(this)">水肿</div><div class="sel" data-st="stress" onclick="selSt(this)">压力大</div></div></div>
+<button class="btn btn-g" onclick="submit()">✅ 完成打卡</button>
+<div class="done-msg" id="doneMsg" style="display:none"></div>
+</div>
+
+<!-- GOAL + PROGRESS -->
+<div class="card">
+<div class="ct">🎯 目标与进度 <span class="edit" onclick="editGoal()">编辑</span></div>
+<div class="cr">
+<div class="card" style="text-align:center;background:#f9faf9"><div class="cv sm" id="goalStart">--</div><div class="cs">起始 kg</div></div>
+<div class="card" style="text-align:center;background:#f9faf9"><div class="cv sm" id="goalCurrent">--</div><div class="cs">当前 kg</div></div>
+<div class="card" style="text-align:center;background:#f9faf9"><div class="cv sm" id="goalTarget">--</div><div class="cs">目标 kg</div></div></div>
+<div id="progSection" style="display:none">
+<div class="pbar"><div class="pbar-f" id="progBar"></div></div>
+<div class="pinfo"><span id="progStart">起始 --</span><span id="progCur"></span><span id="progEnd">目标 --</span></div>
+<div style="text-align:center;font-size:13px;color:var(--t2);margin-top:8px">累计减重 <b id="progLost">--</b> · 完成度 <b id="progPct">--%</b></div>
+<div style="text-align:center;font-size:12px;color:var(--t3);margin-top:4px" id="funFact"></div></div>
+<div id="goalEdit" style="display:none;margin-top:8px">
+<div style="display:flex;gap:8px"><input type="number" class="inp inp-sm" id="goalSw" inputmode="decimal" placeholder="起始体重" step="0.1"><input type="number" class="inp inp-sm" id="goalTw" inputmode="decimal" placeholder="目标体重" step="0.1"></div>
+<div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-ghost" style="flex:1" onclick="cancelGoal()">取消</button><button class="btn btn-g" style="flex:1" onclick="saveGoal()">保存</button></div></div>
+</div>
+
+<!-- CHART -->
+<div class="chart-box"><div class="ct">📈 体重趋势 · 近30天</div><canvas id="tc"></canvas>
+<div style="font-size:11px;color:var(--t3);text-align:center;margin-top:4px">
+<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g);vertical-align:middle;margin-right:4px"></span>每日
+<span style="margin-left:10px;display:inline-block;width:14px;height:2px;background:#e8c84a;vertical-align:middle;margin-right:4px;border-radius:1px"></span>7日均线
+<span id="glg" style="display:none;margin-left:10px"><span style="display:inline-block;width:14px;height:2px;border-top:1px dashed var(--r);vertical-align:middle;margin-right:4px"></span>目标</span></div></div>
+
+<div class="card" id="expC" style="display:none"><div class="ct">💡 体重解读</div><div class="explain" id="expT"></div></div>
+
+<div class="cr"><div class="card" style="text-align:center"><div class="cs">本周变化</div><div class="cv sm" id="tw">--</div></div><div class="card" style="text-align:center"><div class="cs">本月变化</div><div class="cv sm" id="tm">--</div></div><div class="card" style="text-align:center"><div class="cs">累计变化</div><div class="cv sm" id="tt">--</div></div></div>
+
+<div class="card"><div class="ct">🔮 体重预测</div>
+<div class="cr"><div class="card pred" style="background:#f9faf9"><div class="pv" id="pd7">--</div><div class="pl">7天后</div></div><div class="card pred" style="background:#f9faf9"><div class="pv" id="pd30">--</div><div class="pl">月底</div></div><div class="card pred" style="background:#f9faf9"><div class="pv" id="pdG">--</div><div class="pl">预计达标</div></div></div></div>
+
+</div><!-- /tab0 -->
+
+<!-- ===== TAB 1: 复盘 ===== -->
+<div class="tab-panel" id="tab1">
+
+<div class="card"><div class="ct">📊 本周复盘</div><div id="wr"></div></div>
+
+<div class="card">
+<div class="ct" style="margin-bottom:12px">📋 历史记录
+<div style="display:flex;align-items:center;gap:12px;font-size:13px;font-weight:400">
+<span onclick="navHist(-1)" style="cursor:pointer;color:var(--g)">◀</span>
+<span id="histLabel" style="min-width:80px;text-align:center;color:var(--t)"></span>
+<span onclick="navHist(1)" style="cursor:pointer;color:var(--g)">▶</span>
+</div></div>
+<div id="histContent"></div></div>
+
+<div class="card"><div class="ct">🏆 成就 <span style="font-size:11px;color:var(--t3);font-weight:400" id="achCount"></span></div><div class="ach" id="achG"></div></div>
+
+<div class="ft"><span onclick="addHS()">📱 加到桌面</span><span onclick="clrAll()">🗑 清除</span></div>
+
+</div><!-- /tab1 -->
+
+<script>
+var recs=[],cfg={};
+function ld(){try{recs=JSON.parse(localStorage.wlc_r||'[]');cfg=JSON.parse(localStorage.wlc_c||'{}')}catch(e){recs=[];cfg={}}recs.sort(function(a,b){return a.d.localeCompare(b.d)})}
+function svR(){localStorage.wlc_r=JSON.stringify(recs)}
+function svC(){localStorage.wlc_c=JSON.stringify(cfg)}
+ld();
+function T(){var d=new Date();return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function p(n){return n<10?'0'+n:''+n}
+function fd(d){var dt=new Date(d+'T00:00:00');return(dt.getMonth()+1)+'/'+dt.getDate()}
+function fy(d){var dt=new Date(d+'T00:00:00');return dt.getFullYear()+'年'+(dt.getMonth()+1)+'月'+dt.getDate()+'日'}
+function fk(v){return v.toFixed(1)}
+function lst(a){return a.length?a[a.length-1]:null}
+function da(n){var d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)}
+function dd(d1,d2){return Math.round((new Date(d2+'T00:00:00')-new Date(d1+'T00:00:00'))/86400000)}
+function av(a){if(!a.length)return 0;var s=0;for(var i=0;i<a.length;i++)s+=a[i];return s/a.length}
+function ma(data,w){var r=[];for(var i=0;i<data.length;i++){var s=Math.max(0,i-w+1);var sl=data.slice(s,i+1);var sm=0;for(var j=0;j<sl.length;j++)sm+=sl[j].w;r.push({d:data[i].d,w:Math.round(sm/sl.length*10)/10})}return r}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},1800)}
+
+// ---- TABS ----
+function switchTab(n){
+  document.querySelectorAll('.tab-btn').forEach(function(b,i){b.classList.toggle('active',i===n)});
+  document.querySelectorAll('.tab-panel').forEach(function(p,i){p.classList.toggle('active',i===n)});
+}
+
+// ---- SELECTION HELPERS ----
+function selOne(el){var g=el.parentNode;for(var i=0;i<g.children.length;i++)g.children[i].classList.remove('on');el.classList.add('on')}
+function selSt(el){if(el.classList.contains('on')){el.classList.remove('on')}else{var all=document.querySelectorAll('.sel[data-st].on');if(all.length>=2){toast('最多选2项');return}el.classList.add('on')}}
+
+// ---- RENDER ----
+function render(){
+  var td=T();document.getElementById('dt').textContent=td;
+  var today=null;for(var i=0;i<recs.length;i++){if(recs[i].d===td){today=recs[i];break}}
+
+  // Restore checkin
+  if(today){
+    document.getElementById('ciW').value=fk(today.w);
+    document.getElementById('ciS').value=today.steps||'';
+    if(today.noNightSnack)document.getElementById('nsTog').classList.add('on');else document.getElementById('nsTog').classList.remove('on');
+    document.querySelectorAll('.sel[data-diet]').forEach(function(s){s.classList.remove('on')});
+    if(today.diet){var d=document.querySelector('.sel[data-diet="'+today.diet+'"]');if(d)d.classList.add('on')}
+    document.querySelectorAll('.sel[data-st]').forEach(function(s){s.classList.remove('on')});
+    (today.st||[]).forEach(function(v){var s=document.querySelector('.sel[data-st="'+v+'"]');if(s)s.classList.add('on')});
+    document.querySelectorAll('.tag[data-tag]').forEach(function(s){s.classList.remove('on')});
+    (today.wt||[]).forEach(function(v){var s=document.querySelector('.tag[data-tag="'+v+'"]');if(s)s.classList.add('on')});
+    var done=[true,!!today.diet,!!today.steps].filter(Boolean).length;
+    document.getElementById('todayStatus').textContent='已完成 '+done+'/3';
+    document.getElementById('doneMsg').style.display='block';
+    var streak2=1;for(var i=recs.length-2;i>=0;i--){if(dd(recs[i].d,recs[i+1].d)===1)streak2++;else break}
+    var emojis={1:'💪',2:'👍',3:'🌟'};
+    document.getElementById('doneMsg').textContent=(emojis[done]||'')+' '+(done===3?'全部完成！':done===2?'还差一项，明天加油':'已记录体重')+(streak2>=3?' · 连续'+streak2+'天 🔥':'');
+  }else{
+    document.getElementById('ciW').value='';document.getElementById('ciS').value='';
+    document.getElementById('nsTog').classList.remove('on');
+    document.querySelectorAll('.sel[data-diet],.sel[data-st],.tag[data-tag]').forEach(function(s){s.classList.remove('on')});
+    document.getElementById('todayStatus').textContent='';document.getElementById('doneMsg').style.display='none';
+  }
+
+  // Goal
+  document.getElementById('goalStart').textContent=cfg.sw?fk(cfg.sw):'--';
+  var cw=today?today.w:(lst(recs)?lst(recs).w:null);
+  document.getElementById('goalCurrent').textContent=cw?fk(cw):'--';
+  document.getElementById('goalTarget').textContent=cfg.tw?fk(cfg.tw):'--';
+
+  // Progress
+  if(cfg.sw&&cfg.tw){
+    document.getElementById('progSection').style.display='block';
+    var cur=cw||cfg.sw,lost=cfg.sw-cur,total=Math.abs(cfg.sw-cfg.tw),done2=Math.abs(cfg.sw-cur);
+    var pct=total>0?Math.min(100,Math.round(done2/total*100)):0;
+    var ok=(cfg.sw>cfg.tw&&cur<cfg.sw)||(cfg.sw<cfg.tw&&cur>cfg.sw);
+    document.getElementById('progLost').textContent=(lost>=0?'−':'+')+Math.abs(lost).toFixed(1)+' kg';
+    document.getElementById('progPct').textContent=(ok?pct:0)+'%';
+    document.getElementById('progBar').style.width=(ok?pct:0)+'%';
+    document.getElementById('progStart').textContent='起始 '+fk(cfg.sw);
+    document.getElementById('progCur').textContent=fk(cur);
+    document.getElementById('progEnd').textContent='目标 '+fk(cfg.tw);
+    // Milestone celebrations (only on page load, not every render)
+    if(ok&&pct>0&&!window._lastPct)window._lastPct=0;
+    if(ok&&window._lastPct!==undefined){
+      var milestones=[25,50,75,90,100];for(var mi=0;mi<milestones.length;mi++){if(pct>=milestones[mi]&&window._lastPct<milestones[mi]){toast('🎉 已完成 '+milestones[mi]+'%！'+(milestones[mi]===100?'你做到了！🏆':milestones[mi]===50?'过半了，势不可挡！':milestones[mi]===75?'胜利在望！':''));break}}
+      window._lastPct=pct;
+    }
+    // Fun fact: what does the lost weight equal?
+    var absLost=Math.abs(lost);
+    var fun='';
+    if(absLost>=10)fun='你减掉的重量 ≈ 一只胖猫 🐱';
+    else if(absLost>=5)fun='你减掉的重量 ≈ 一个大西瓜 🍉';
+    else if(absLost>=2.5)fun='你减掉的重量 ≈ 一瓶大可乐 🥤';
+    else if(absLost>=1)fun='你减掉的重量 ≈ 两盒牛奶 🥛';
+    else if(absLost>=0.5)fun='你减掉的重量 ≈ 一个苹果 🍎';
+    else if(absLost>=0.2)fun='变化刚开始，每一克都算数 ✨';
+    document.getElementById('funFact').textContent=fun;
+  }else{window._lastPct=0;document.getElementById('progSection').style.display='none'}
+
+  // Stats
+  if(recs.length){
+    var cw2=lst(recs).w,wa=da(7),ma2=da(30),wr=[],mr=[];
+    for(var i=0;i<recs.length;i++){if(recs[i].d>=wa)wr.push(recs[i]);if(recs[i].d>=ma2)mr.push(recs[i])}
+    var wd2='--',md='--',td2='--';
+    if(wr.length>=2){wd2=(cw2-wr[0].w<0?'−':'+')+Math.abs(cw2-wr[0].w).toFixed(1)+'kg';document.getElementById('tw').style.color=cw2-wr[0].w<0?'var(--g)':'var(--r)'}
+    if(mr.length>=2){md=(cw2-mr[0].w<0?'−':'+')+Math.abs(cw2-mr[0].w).toFixed(1)+'kg';document.getElementById('tm').style.color=cw2-mr[0].w<0?'var(--g)':'var(--r)'}
+    if(recs.length>=2){td2=(cw2-recs[0].w<0?'−':'+')+Math.abs(cw2-recs[0].w).toFixed(1)+'kg';document.getElementById('tt').style.color=cw2-recs[0].w<0?'var(--g)':'var(--r)'}
+    document.getElementById('tw').textContent=wd2;document.getElementById('tm').textContent=md;document.getElementById('tt').textContent=td2;
+  }else{document.getElementById('tw').textContent='--';document.getElementById('tm').textContent='--';document.getElementById('tt').textContent='--'}
+
+  // Explanation
+  if(today&&recs.length>=2){
+    var idx=-1;for(var i=0;i<recs.length;i++){if(recs[i].d===td){idx=i;break}}
+    if(idx>0){
+      var diff=today.w-recs[idx-1].w,ex='',wt2=today.wt||[],st2=today.st||[];
+      if(diff>0.2){
+        if(wt2.indexOf('party')>=0||st2.indexOf('party')>=0)ex='今天体重上涨，但昨天有聚餐记录，更可能是水分和食物残留，不代表长胖。明后天恢复正常饮食就会回落。';
+        else if(wt2.indexOf('period')>=0||st2.indexOf('period')>=0)ex='经期前后体重上涨正常，激素导致水分滞留，结束后会自然回落。多喝水反而有助缓解水肿。';
+        else if(wt2.indexOf('swell')>=0||st2.indexOf('swell')>=0)ex='标记了水肿，可能是盐分偏高或睡眠不足。今晚早点睡，明天喝够水。';
+        else if(wt2.indexOf('constipation')>=0)ex='排便不畅会让体重暂时偏高，排便后会回落。多吃蔬菜多走动有助缓解。';
+        else ex='上涨'+diff.toFixed(1)+'kg，单日波动0.5kg内正常。别焦虑，关注7日均线，趋势比单日更重要。';
+      }else if(diff<-0.2)ex='体重下降了'+Math.abs(diff).toFixed(1)+'kg！趋势向好，你的努力正在看到效果。继续保持这个节奏 🔥';
+      else ex='体重稳定，节奏不错。稳定的维持能力本身就是进步 ✨';
+      document.getElementById('expT').textContent=ex;document.getElementById('expC').style.display='block';
+    }
+  }else if(!today){document.getElementById('expC').style.display='none'}
+
+  drawChart();
+  // Prediction
+  try{
+    var pd7='--',pd30='--',pdG='--';
+    if(recs.length>=3){
+      var dailyTrend=null,baseWt=lst(recs).w;
+      if(recs.length>=7){
+        var maVals=ma(recs,7),curMA=maVals[maVals.length-1].w,cutoff=da(7),oldMA=null;
+        for(var i=maVals.length-1;i>=0;i--){if(maVals[i].d<=cutoff){oldMA=maVals[i].w;break}}
+        if(!oldMA&&maVals.length>1)oldMA=maVals[0].w;
+        dailyTrend=oldMA?(curMA-oldMA)/Math.max(1,dd(maVals[0].d,maVals[maVals.length-1].d)):0;
+        baseWt=curMA;
+        document.getElementById('pd7').parentNode.querySelector('.pl').textContent='7天后·均线';
+      }else{
+        var dts=[];for(var i=1;i<recs.length;i++){var g=dd(recs[i-1].d,recs[i].d);if(g>0)dts.push((recs[i].w-recs[i-1].w)/g)}
+        dailyTrend=dts.length>0?av(dts):0;
+        document.getElementById('pd7').parentNode.querySelector('.pl').textContent='7天后·日均';
+      }
+      pd7=fk(Math.max(30,Math.min(200,baseWt+dailyTrend*7)))+' kg';
+      var now=new Date(),me=new Date(now.getFullYear(),now.getMonth()+1,0);
+      pd30=fk(Math.max(30,Math.min(200,baseWt+dailyTrend*Math.round((me-now)/86400000))))+' kg';
+      if(cfg.tw&&Math.abs(dailyTrend)>0.005){var dn=Math.round((cfg.tw-baseWt)/dailyTrend);pdG=dn>0&&dn<365?dn+'天后':(dn<=0?'已达标！':'>1年')}
+    }
+    document.getElementById('pd7').textContent=pd7;document.getElementById('pd30').textContent=pd30;document.getElementById('pdG').textContent=pdG;
+  }catch(e){}
+  rWeekly();rHistory();rAch();
+}
+
+// ---- SUBMIT ----
+function adjW(d){var i=document.getElementById('ciW'),v=parseFloat(i.value);if(!isNaN(v))i.value=(Math.round((v+d)*10)/10).toFixed(1)}
+function fillW(){var lr=lst(recs);if(lr)document.getElementById('ciW').value=fk(lr.w)}
+function setS(v){document.getElementById('ciS').value=v}
+function submit(){
+  var w=parseFloat(document.getElementById('ciW').value);if(isNaN(w)||w<20||w>250){toast('请输入有效体重');return}
+  w=Math.round(w*10)/10;
+  var dEl=document.querySelector('.sel[data-diet].on'),diet=dEl?dEl.getAttribute('data-diet'):'';
+  var ns=document.getElementById('nsTog').classList.contains('on');
+  var sv=parseInt(document.getElementById('ciS').value)||0;
+  var st=[];document.querySelectorAll('.sel[data-st].on').forEach(function(s){st.push(s.getAttribute('data-st'))});
+  var wt=[];document.querySelectorAll('.tag[data-tag].on').forEach(function(s){wt.push(s.getAttribute('data-tag'))});
+  var e={d:T(),w:w,diet:diet,noNightSnack:ns,steps:sv,st:st,wt:wt};
+  var found=false;for(var i=0;i<recs.length;i++){if(recs[i].d===T()){recs[i]=e;found=true;break}}
+  if(!found)recs.push(e);
+  recs.sort(function(a,b){return a.d.localeCompare(b.d)});svR();chkAch();
+
+  // Personalized feedback
+  var prev=recs.length>=2?recs[recs.length-2].w:null;
+  var diffMsg='',diff=prev!==null?w-prev:0;
+  if(prev!==null){
+    if(diff<-0.3)diffMsg='体重降了'+Math.abs(diff).toFixed(1)+'kg，太棒了！🔻';
+    else if(diff<-0.1)diffMsg='体重在降，趋势不错 📉';
+    else if(diff>0.3)diffMsg='体重涨了点，可能是水分，别担心 💧';
+    else if(diff>0.1)diffMsg='体重微涨，正常波动范围 📊';
+    else diffMsg='体重稳定，节奏很好 ✨';
+  }else{diffMsg='首次记录，好的开始！🚀'}
+
+  // Streak
+  var streak=1;for(var i=recs.length-2;i>=0;i--){if(dd(recs[i].d,recs[i+1].d)===1)streak++;else break}
+  var streakMsg=streak>=7?' 🔥连续'+streak+'天！':(streak>=3?' ⚡连续'+streak+'天':'');
+
+  // Completeness
+  var done=[true,!!diet,!!sv].filter(Boolean).length;
+  var compMsg=done===3?'全打卡，完美的一天 🌟':(done===2?'还差一项就满了，明天试试 💪':'体重已记录，明天可以多记录饮食和步数 ✍️');
+
+  toast(diffMsg+streakMsg+' · '+compMsg);
+  render();
+}
+
+// ---- CHART ----
+function drawChart(){
+  var c=document.getElementById('tc'),ctx=c.getContext('2d'),dpr=window.devicePixelRatio||1;
+  var rect=c.parentElement.getBoundingClientRect(),w=rect.width-24,h=200;
+  c.width=w*dpr;c.height=h*dpr;c.style.width=w+'px';c.style.height=h+'px';ctx.scale(dpr,dpr);
+  if(recs.length<2)return;
+  var cutoff=da(30),cd=[];for(var i=0;i<recs.length;i++){if(recs[i].d>=cutoff)cd.push(recs[i])}
+  var bef=[];for(var i=0;i<recs.length;i++){if(recs[i].d<cutoff)bef.push(recs[i])}
+  if(bef.length&&cd.length)cd.unshift(bef[bef.length-1]);
+  if(cd.length<2)return;
+  var weights=[],trP=[];for(var i=0;i<cd.length;i++){weights.push(cd[i].w);var t=ma(cd.slice(0,i+1),7);trP.push(t.length?t[t.length-1].w:cd[i].w)}
+  var all=weights.slice();if(cfg.tw)all.push(cfg.tw);
+  var yMn=Math.floor(Math.min.apply(null,all)-2),yMx=Math.ceil(Math.max.apply(null,all)+2);
+  var pad={t:16,r:20,b:36,l:50},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b;
+  function x(i){return pad.l+(i/(cd.length-1))*pw}
+  function y(v){return pad.t+ph-((v-yMn)/(yMx-yMn))*ph}
+  ctx.strokeStyle='#f0f0f0';ctx.lineWidth=1;
+  for(var gy=yMn;gy<=yMx;gy+=Math.max(1,Math.ceil((yMx-yMn)/5))){var yy=y(gy);ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();ctx.fillStyle='#aaa';ctx.font='9px -apple-system,sans-serif';ctx.textAlign='right';ctx.fillText(gy.toFixed(1),pad.l-6,yy+3)}
+  ctx.textAlign='center';ctx.fillStyle='#aaa';var step=Math.max(1,Math.floor(cd.length/5));
+  for(var i=0;i<cd.length;i+=step)ctx.fillText(fd(cd[i].d),x(i),h-pad.b+14);
+  if(cd.length>1){var li=cd.length-1;if(li%step!==0)ctx.fillText(fd(cd[li].d),x(li),h-pad.b+14)}
+  if(cfg.tw){ctx.strokeStyle='#e74c3c';ctx.lineWidth=1.5;ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(pad.l,y(cfg.tw));ctx.lineTo(w-pad.r,y(cfg.tw));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#e74c3c';ctx.textAlign='left';ctx.fillText('目标 '+cfg.tw.toFixed(1),w-pad.r-55,y(cfg.tw)-5);document.getElementById('glg').style.display='inline'}else document.getElementById('glg').style.display='none';
+  ctx.strokeStyle='#e8c84a';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(x(0),y(trP[0]));
+  for(var i=1;i<cd.length;i++){var cx=x(i),cy=y(trP[i]),px=x(i-1),py=y(trP[i-1]);ctx.bezierCurveTo(px+(cx-px)*.4,py,px+(cx-px)*.6,cy,cx,cy)}ctx.stroke();ctx.setLineDash([]);
+  var grad=ctx.createLinearGradient(0,pad.t,0,h-pad.b);grad.addColorStop(0,'rgba(74,156,108,0.12)');grad.addColorStop(1,'rgba(74,156,108,0.0)');
+  ctx.beginPath();ctx.moveTo(x(0),y(weights[0]));for(var i=1;i<cd.length;i++){var cx2=x(i),cy2=y(weights[i]),px2=x(i-1),py2=y(weights[i-1]);ctx.bezierCurveTo(px2+(cx2-px2)*.4,py2,px2+(cx2-px2)*.6,cy2,cx2,cy2)}ctx.lineTo(x(cd.length-1),h-pad.b);ctx.lineTo(x(0),h-pad.b);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+  ctx.beginPath();ctx.moveTo(x(0),y(weights[0]));for(var i=1;i<cd.length;i++){var cx3=x(i),cy3=y(weights[i]),px3=x(i-1),py3=y(weights[i-1]);ctx.bezierCurveTo(px3+(cx3-px3)*.4,py3,px3+(cx3-px3)*.6,cy3,cx3,cy3)}ctx.strokeStyle='#4a9c6c';ctx.lineWidth=2.5;ctx.stroke();
+  for(var i=0;i<cd.length;i++){ctx.beginPath();ctx.arc(x(i),y(weights[i]),3.5,0,Math.PI*2);ctx.fillStyle='#4a9c6c';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
+}
+
+// ---- WEEKLY ----
+function rWeekly(){
+  var now=new Date(),sow=new Date(now);sow.setDate(now.getDate()-now.getDay());
+  var ws=sow.toISOString().slice(0,10),we=T(),wd=[];
+  for(var i=0;i<recs.length;i++){if(recs[i].d>=ws&&recs[i].d<=we)wd.push(recs[i])}
+  var c=document.getElementById('wr');
+  if(wd.length<3){c.innerHTML='<div class="empty">记录满3天后显示</div>';return}
+  var ws2=wd[0].w,we2=wd[wd.length-1].w,wc=we2-ws2,cs2=wd.length,dg=0,ss2=0;
+  for(var i=0;i<wd.length;i++){if(wd[i].diet==='control'||wd[i].diet==='normal')dg++;if((wd[i].steps||0)>=8000)ss2++}
+  var pc=0;for(var i=0;i<wd.length;i++){if(wd[i].diet==='party'||wd[i].diet==='binge')pc++}
+  var mf='整体执行稳定',adv='继续保持';
+  if(pc>=2){mf='聚餐次数较多（'+pc+'次）';adv='下周控制聚餐次数，聚餐当天少吃主食。'}else if(ss2<cs2/2){mf='步数偏少，日均活动不足';adv='下周不需要少吃，把日均步数提到8000步。'}else if(wc>0.3){mf='体重有所上涨';adv='恢复正常饮食节奏就好。'}else if(wc<-0.3){mf='体重趋势下降';adv='保持当前节奏，你做得很好。'}
+  var rating=cs2===7?'S':cs2>=5?'A':cs2>=3?'B':'C';
+  var cheer=rating==='S'?'完美的一周！🏆':rating==='A'?'很不错的一周！🌟':rating==='B'?'有在坚持，很棒 💪':'刚开始，已经比不开始强了 🚀';
+  c.innerHTML='<div style="font-size:13px">'+
+  '<div style="text-align:center;font-size:28px;font-weight:900;color:var(--g);margin-bottom:8px">'+rating+'</div>'+
+  '<div style="text-align:center;font-size:13px;color:var(--t2);margin-bottom:12px">'+cheer+'</div>'+
+  '<div style="display:flex;justify-content:space-between;padding:6px 0"><span>周初</span><span>'+fk(ws2)+' kg</span></div>'+
+  '<div style="display:flex;justify-content:space-between;padding:6px 0"><span>当前</span><span>'+fk(we2)+' kg</span></div>'+
+  '<div style="display:flex;justify-content:space-between;padding:6px 0"><span>变化</span><span style="color:'+(wc<0?'var(--g)':'var(--r)')+'">'+(wc<0?'−':'+')+Math.abs(wc).toFixed(1)+'kg</span></div>'+
+  '<div style="display:flex;justify-content:space-between;padding:6px 0"><span>打卡</span><span>'+cs2+'/7 天</span></div>'+
+  '<div style="display:flex;justify-content:space-between;padding:6px 0"><span>饮食达标</span><span>'+dg+'/'+cs2+' 天</span></div>'+
+  '<div style="display:flex;justify-content:space-between;padding:6px 0"><span>步数达标</span><span>'+ss2+'/'+cs2+' 天</span></div>'+
+  '<div style="display:flex;justify-content:space-between;padding:6px 0;color:var(--t2)"><span>主要因素</span><span>'+mf+'</span></div>'+
+  '<div style="background:#f0f8f3;border-radius:8px;padding:10px;margin-top:8px;font-size:12px;line-height:1.6">💡 下周只改一件事：'+adv+'</div></div>';
+}
+
+// ---- HISTORY ----
+var histOffset=0;
+function navHist(d){histOffset+=d;rHistory()}
+function rHistory(){
+  var now=new Date();now.setMonth(now.getMonth()+histOffset);
+  var y=now.getFullYear(),m=now.getMonth();
+  var mLabel=y+'年'+(m+1)+'月';
+  if(histOffset===0)mLabel+=' · 本月';else if(histOffset===-1)mLabel+=' · 上月';
+  document.getElementById('histLabel').textContent=mLabel;
+  var ms=y+'-'+p(m+1)+'-01',me2=y+'-'+p(m+1)+'-'+p(new Date(y,m+1,0).getDate());
+  var md=[];for(var i=0;i<recs.length;i++){if(recs[i].d>=ms&&recs[i].d<=me2)md.push(recs[i])}
+  var cnt=document.getElementById('histContent');
+  if(!md.length){cnt.innerHTML='<div class="empty">本月无记录</div>';return}
+  var weeks={};
+  for(var i=0;i<md.length;i++){
+    var dt=new Date(md[i].d+'T00:00:00'),wd=dt.getDay()||7;wd=wd===0?7:wd;
+    var ws3=new Date(dt);ws3.setDate(dt.getDate()-wd+1);var wk=ws3.toISOString().slice(0,10);
+    if(!weeks[wk])weeks[wk]=[];weeks[wk].push(md[i]);
+  }
+  var h='<div style="font-size:13px">',wks=Object.keys(weeks).sort();
+  for(var wi=0;wi<wks.length;wi++){
+    var wd2=weeks[wks[wi]],ws4=wd2[0].w,we4=wd2[wd2.length-1].w,wc2=we4-ws4;
+    var weekEnd=new Date(wks[wi]+'T00:00:00');weekEnd.setDate(weekEnd.getDate()+6);
+    var wLabel=fd(wks[wi])+' ~ '+fd(weekEnd.toISOString().slice(0,10));
+    var wid='w_'+wks[wi];
+    h+='<div class="hist-week" onclick="var e=document.getElementById(\''+wid+'\');e.classList.toggle(\'open\')">';
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0">';
+    h+='<span>📅 '+wLabel+'</span>';
+    h+='<span style="font-size:11px;color:'+(wc2<0?'var(--g)':'var(--r)')+'">'+(wc2<0?'−':'+')+Math.abs(wc2).toFixed(1)+'kg · '+wd2.length+'天</span></div>';
+    h+='<div class="hist-daily" id="'+wid+'">';
+    var dn={control:'控制得好',normal:'正常',overeat:'吃多了',party:'聚餐/奶茶',binge:'暴食了'};
+    for(var di=0;di<wd2.length;di++){var r=wd2[di];
+      h+='<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:12px;color:var(--t2)">';
+      h+='<span>'+fd(r.d)+'</span><span style="font-weight:600;color:var(--t);min-width:50px">'+fk(r.w)+'kg</span>';
+      h+='<span style="text-align:right">'+(dn[r.diet]||'')+' '+(r.steps?r.steps+'步':'')+'</span></div>';
+    }
+    h+='</div></div>';
+  }
+  h+='</div>';cnt.innerHTML=h;
+}
+
+// ---- ACHIEVEMENTS ----
+var achList=[];try{achList=JSON.parse(localStorage.wlc_a||'[]')}catch(e){achList=[]}
+var achDefs=[{id:'first',ico:'🎯',nm:'第一次打卡'},{id:'s3',ico:'🔥',nm:'连续3天'},{id:'s7',ico:'🌟',nm:'连续7天'},{id:'s30',ico:'👑',nm:'连续30天'},{id:'l1j',ico:'🥉',nm:'减重1斤'},{id:'l2j',ico:'🥈',nm:'减重2斤'},{id:'l5j',ico:'🥇',nm:'减重5斤'},{id:'half',ico:'🎖',nm:'过半目标'},{id:'goal',ico:'🏆',nm:'达成目标'}];
+function chkAch(){
+  var streak=0;if(recs.length){streak=1;for(var i=recs.length-2;i>=0;i--){if(dd(recs[i].d,recs[i+1].d)===1)streak++;else break}}
+  var lost=0;if(recs.length>=2)lost=recs[0].w-lst(recs).w;
+  var pct=0;if(cfg.sw&&cfg.tw){var t=Math.abs(cfg.sw-cfg.tw),d=Math.abs(cfg.sw-(lst(recs)||{}).w||cfg.sw);pct=t>0?d/t:0}
+  var c={first:recs.length>0,s3:streak>=3,s7:streak>=7,s30:streak>=30,l1j:lost>=0.5,l2j:lost>=1,l5j:lost>=2.5,half:pct>=0.5,goal:pct>=1};
+  var added=[];for(var j=0;j<achDefs.length;j++){var a=achDefs[j];if(c[a.id]&&achList.indexOf(a.id)<0){achList.push(a.id);added.push(a)}}
+  if(added.length){localStorage.wlc_a=JSON.stringify(achList);for(var k=0;k<added.length;k++)toast('🏆 解锁：'+added[k].nm)}
+}
+function rAch(){
+  var g=document.getElementById('achG'),h='';for(var i=0;i<achDefs.length;i++){var a=achDefs[i],ok=achList.indexOf(a.id)>=0;h+='<div class="ai '+(ok?'ok':'locked')+'"><div class="ico">'+a.ico+'</div><div class="nm">'+a.nm+'</div></div>'}
+  g.innerHTML=h;document.getElementById('achCount').textContent=achList.length+'/'+achDefs.length;
+}
+
+// ---- GOAL ----
+function editGoal(){document.getElementById('goalEdit').style.display='block';document.getElementById('goalSw').value=cfg.sw||(recs.length?recs[0].w:'');document.getElementById('goalTw').value=cfg.tw||''}
+function cancelGoal(){document.getElementById('goalEdit').style.display='none'}
+function saveGoal(){
+  var s=parseFloat(document.getElementById('goalSw').value),t=parseFloat(document.getElementById('goalTw').value);
+  if(isNaN(s)||s<20||s>250){toast('起始体重不合理');return}
+  if(isNaN(t)||t<20||t>250){toast('目标体重不合理');return}
+  cfg.sw=Math.round(s*10)/10;cfg.tw=Math.round(t*10)/10;svC();
+  if(!recs.length){recs.push({d:T(),w:cfg.sw,diet:'',noNightSnack:false,steps:0,st:[],wt:[]});svR()}
+  document.getElementById('goalEdit').style.display='none';chkAch();render();toast('目标已保存 ✓')
+}
+function addHS(){toast('Safari → 分享 → 添加到主屏幕')}
+function clrAll(){if(confirm('确定清除？')){localStorage.clear();recs=[];cfg={};achList=[];render();toast('已清除')}}
+
+// ---- BOOT ----
+if(!cfg.sw&&recs.length>0){cfg.sw=recs[0].w;svC()}
+render();chkAch();
+</script>
+</body>
+</html>
